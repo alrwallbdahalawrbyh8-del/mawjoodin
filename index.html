@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>موجودين العراق - تسوق أذكى</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root { --olive: #4a6b5d; --olive-dark: #355045; --gold-grad: linear-gradient(110deg, #b59e4c, #4a6b5d); --bg: #f1f5f3; --card: #ffffff; --text: #1f2937; --muted: #6b7280; --border: #e5e7eb; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 95px; overflow-x: hidden; }
+        #splash-screen { position: fixed; inset: 0; background: var(--gold-grad); z-index: 9999; display: flex; flex-direction: column; justify-content: space-between; padding: 25px; color: white; text-align: center; transition: opacity 0.5s ease; }
+        .splash-top { display: flex; justify-content: space-between; align-items: center; }
+        .timer-badge { background: rgba(0,0,0,0.25); padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+        .skip-btn { background: white; color: var(--olive-dark); border: none; padding: 6px 16px; border-radius: 20px; font-weight: 800; cursor: pointer; }
+        .splash-slide { animation: pulseSlide 2.5s infinite alternate; margin: auto 0; }
+        .splash-icon { font-size: 75px; margin-bottom: 12px; display: block; animation: bounce 1.5s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes pulseSlide { from { transform: scale(0.97); } to { transform: scale(1.03); } }
+        .top-service-bar { background: var(--olive-dark); color: white; font-size: 11px; font-weight: 800; padding: 5px 0; overflow: hidden; white-space: nowrap; }
+        .service-marquee { display: inline-block; animation: marqueeMove 14s linear infinite; }
+        header { background: var(--bg); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .brand-logo { font-size: 24px; font-weight: 900; color: var(--olive); }
+        .top-left-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+        .tool-pill { background: white; border: 1px solid var(--border); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        .badge-num { background: #dc2626; color: white; font-size: 10px; padding: 1px 6px; border-radius: 10px; }
+        .search-wrap { padding: 4px 14px 10px; }
+        .search-box { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; }
+        .search-box input { border: none; outline: none; width: 100%; font-size: 14px; background: transparent; }
+        .top-slider-wrap { margin: 0 14px 10px; border-radius: 18px; overflow: hidden; position: relative; height: 160px; background: var(--olive-dark); }
+        .top-slider-img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; }
+        .top-slider-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0.05)); display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; color: white; }
+        .free-iraq-badge { position: absolute; top: 10px; right: 10px; background: #fef08a; color: #854d0e; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 900; }
+        .mini-prize-marquee { margin: 0 14px 10px; background: linear-gradient(90deg, #fefce8, #fef08a); border: 1.5px solid #eab308; border-radius: 12px; padding: 7px 10px; overflow: hidden; white-space: nowrap; cursor: pointer; }
+        .marquee-text { display: inline-block; font-size: 12px; font-weight: 800; color: #854d0e; animation: marqueeMove 13s linear infinite; }
+        @keyframes marqueeMove { 0% { transform: translateX(-25%); } 100% { transform: translateX(65%); } }
+        .ads-network-banner { margin: 0 14px 14px; background: #ffffff; border: 1.5px dashed #9ca3af; border-radius: 14px; padding: 10px; text-align: center; position: relative; min-height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .ad-tag { position: absolute; top: 4px; left: 8px; font-size: 9px; color: #6b7280; background: #f3f4f6; padding: 1px 6px; border-radius: 4px; }
+        .cats-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 14px 14px; scrollbar-width: none; }
+        .cats-row::-webkit-scrollbar { display: none; }
+        .cat-pill { flex: 0 0 auto; background: white; border: 1px solid var(--border); padding: 8px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; }
+        .cat-pill.active { background: var(--olive); color: white; border-color: var(--olive); }
+        .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 12px 16px; }
+        .p-card { background: #ffffff; border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.03); display: flex; flex-direction: column; }
+        .p-card-top-actions { display: flex; justify-content: space-between; align-items: center; padding: 6px; background: #f8fafc; border-bottom: 1px solid #f1f5f9; gap: 4px; }
+        .mini-btn-direct { flex: 1; background: var(--olive); color: white; border: none; padding: 4px 2px; border-radius: 7px; font-size: 10px; font-weight: 800; cursor: pointer; }
+        .mini-btn-cart { flex: 1; background: #ecfdf5; color: var(--olive-dark); border: 1px solid var(--olive); padding: 4px 2px; border-radius: 7px; font-size: 10px; font-weight: 800; cursor: pointer; }
+        .p-img-wrap { position: relative; width: 100%; height: 135px; cursor: pointer; }
+        .p-img { width: 100%; height: 100%; object-fit: cover; background: #f3f4f6; }
+        .p-stock-badge { position: absolute; bottom: 6px; right: 6px; background: rgba(53, 80, 69, 0.9); color: white; font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+        .fav-heart-btn { position: absolute; bottom: 6px; left: 6px; background: rgba(255,255,255,0.92); border: none; width: 25px; height: 25px; border-radius: 50%; font-size: 12px; cursor: pointer; }
+        .p-body { padding: 8px 10px; cursor: pointer; }
+        .p-title { font-size: 12px; font-weight: 700; margin-bottom: 3px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .p-price { font-size: 13px; font-weight: 900; color: #b45309; }
+        .floating-nav { position: fixed; bottom: 12px; left: 12px; right: 12px; background: rgba(74, 107, 93, 0.96); backdrop-filter: blur(8px); border-radius: 22px; padding: 10px 6px; display: flex; justify-content: space-around; align-items: center; z-index: 300; box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+        .f-nav-btn { background: none; border: none; color: rgba(255,255,255,0.75); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; cursor: pointer; }
+        .f-nav-btn.active { color: white; }
+        .f-nav-icon { font-size: 17px; }
+        .f-nav-btn.active .f-nav-icon { background: white; color: var(--olive); width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .card-box { background: white; margin: 12px 14px; padding: 16px; border-radius: 16px; border: 1px solid var(--border); }
+        .form-group { margin-bottom: 10px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+        .form-control { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 13px; }
+        .btn-primary { width: 100%; background: var(--olive); color: white; border: none; padding: 12px; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; }
+        .social-col { display: flex; flex-direction: column; gap: 8px; }
+        .social-card { background: #f9fafb; border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: var(--text); font-size: 13px; font-weight: 700; }
+        #product-modal { position: fixed; inset: 0; background: var(--bg); z-index: 500; display: none; flex-direction: column; overflow-y: auto; padding-bottom: 85px; }
+        .modal-header { background: white; padding: 14px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--border); }
+        .video-container { width: 100%; background: #000; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; }
+        .video-container video { width: 100%; height: 100%; }
+        .gallery-row { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px; background: white; }
+        .gallery-thumb { width: 70px; height: 70px; border-radius: 10px; object-fit: cover; border: 2px solid var(--border); flex-shrink: 0; }
+        .dual-booking-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 12px 16px; display: flex; gap: 10px; border-top: 1px solid var(--border); z-index: 600; }
+        .btn-direct { flex: 1; background: var(--olive); color: white; border: none; padding: 12px; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; }
+        .btn-cart { flex: 1; background: #ecfdf5; color: var(--olive-dark); border: 1.5px solid var(--olive); padding: 12px; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; }
+        .overlay-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 800; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .overlay-content { background: white; width: 100%; max-width: 420px; border-radius: 16px; padding: 20px; max-height: 85vh; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+<div id="splash-screen">
+    <div class="splash-top"><span class="timer-badge" id="splash-timer">إعلان 15 ثانية</span><button class="skip-btn" onclick="closeSplash()">تخطي ✕</button></div>
+    <div class="splash-slide" id="splash-content"><span class="splash-icon">🎁</span><h1 style="font-size:23px;margin-bottom:10px;">أهلاً بك في موجودين العراق</h1><p style="font-size:14px;opacity:0.95;">تسوق أذكى + توصيل مجاني لجميع أنحاء العراق 🚚</p></div>
+    <div style="font-size:12px;opacity:0.85;">جاري تجهيز المتجر...</div>
+</div>
+
+<div class="top-service-bar">
+    <div class="service-marquee">🌿 موجودين بخدمتكم على مدار الساعة — توصيل مجاني لجميع محافظات العراق 🚚 — شاهد الفيديو الحقيقي لكل منتج قبل الشراء ✨</div>
+</div>
+
+<header>
+    <div class="brand-logo">موجودين</div>
+    <div class="top-left-tools">
+        <button class="tool-pill" onclick="openCartModal()">🛒 السلة <span class="badge-num" id="cart-count">0</span></button>
+        <button class="tool-pill" onclick="openDirectBooking(null)">📋 قسم الحجز</button>
+    </div>
+</header>
+
+<div id="home-page" class="page active">
+    <div class="search-wrap">
+        <div class="search-box"><span>🔍</span><input type="text" id="search-input" placeholder="ابحث عن اسم المنتج..." onkeyup="renderProducts()"></div>
+    </div>
+
+    <div class="top-slider-wrap">
+        <img id="top-slider-img" src="https://unsplash.com" class="top-slider-img">
+        <span class="free-iraq-badge">🚚 توصيل مجاني لجميع أنحاء العراق</span>
+        <div class="top-slider-overlay">
+            <h3 id="top-slider-title" style="font-size:16px;font-weight:800;">أحدث أجهزة المطبخ والمنزل</h3>
+            <p id="top-slider-desc" style="font-size:11px;opacity:0.9;">جودة مضمونة وسعر منافس يصلك لباب البيت</p>
+        </div>
+    </div>
+
+    <div class="mini-prize-marquee" onclick="alert('🎁 للمشاركة والفوز بجوائز موجودين، ادخل إلى قسم الجوائز في القائمة السفلية!')">
+        <div class="marquee-text">🏆 جوائز قيمة وهدايا من المتجر بانتظاركم! اربح 25 ألف دينار عند دعوة 100 صديق، و50 ألف دينار عند مشتريات 250 ألف، وهدايا يومية وأسبوعية وشهرية 🎁</div>
+    </div>
+
+    <div class="ads-network-banner">
+        <span class="ad-tag">إعلان ممول</span>
+        <div style="font-size:12px;font-weight:800;color:var(--olive);">مساحة إعلانات Google AdSense والتطبيقات</div>
+        <div style="font-size:10px;color:var(--muted);">ضع كود إعلانات جوجل هنا للربح من زيارات التطبيق</div>
+    </div>
+
+    <div class="cats-row" id="cats-row"></div>
+    <div class="products-grid" id="products-grid"></div>
+</div>
+
+<div id="fav-page" class="page">
+    <div class="card-box" style="margin-bottom:8px;"><h3 style="color:var(--olive);">❤️ منتجاتي المفضلة</h3></div>
+    <div class="products-grid" id="fav-grid"></div>
+</div>
+
+<div id="prizes-page" class="page">
+    <div class="card-box">
+        <h2 style="color:var(--olive);margin-bottom:6px;text-align:center;">🏆 جوائز ومكافآت موجودين</h2>
+        <p style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:14px;">اربح جوائز نقدية وهدايا من داخل التطبيق باستمرار!</p>
+
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:12px;border-radius:12px;margin-bottom:10px;">
+            <strong>1️⃣ تحدي الـ 100 دعوة (25,000 د.ع):</strong>
+            <p style="font-size:12px;color:var(--muted);margin:4px 0 8px;">أرسل 100 دعوة لتثبيت الطلب، وعند تثبيتهم تحصل على 25 ألف دينار يحق لك المطالبة بها.</p>
+            <button class="btn-primary" style="padding:8px;font-size:12px;" onclick="claimPrize('تحدي 100 دعوة - 25 ألف دينار')">نسخ رابط الدعوة / المطالبة بالجائزة 🎁</button>
+        </div>
+
+        <div style="background:#fffbeb;border:1px solid #fde047;padding:12px;border-radius:12px;margin-bottom:10px;">
+            <strong>2️⃣ الهدية العشوائية الشهرية:</strong>
+            <p style="font-size:12px;color:var(--muted);margin-top:4px;">هدية عشوائية شهرية من داخل التطبيق مخصصة لزبائن موجودين الدائمين.</p>
+        </div>
+
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:12px;border-radius:12px;margin-bottom:10px;">
+            <strong>3️⃣ جائزة مشتريات 250 ألف (50,000 د.ع):</strong>
+            <p style="font-size:12px;color:var(--muted);margin:4px 0 8px;">هدية قيمة لصاحب مشتريات 250 ألف دينار، جائزة قيمتها 50 ألف دينار.</p>
+            <button class="btn-primary" style="padding:8px;font-size:12px;" onclick="claimPrize('جائزة مشتريات 250 ألف')">المطالبة بالجائزة 🏆</button>
+        </div>
+
+        <div style="background:#fffbeb;border:1px solid #fde047;padding:12px;border-radius:12px;margin-bottom:10px;">
+            <strong>4️⃣ مكافأة الـ 20 منتجاً (25,000 د.ع):</strong>
+            <p style="font-size:12px;color:var(--muted);margin-top:4px;">هدية لصاحب شراء 20 منتجاً من التطبيق وقدرها 25 ألف دينار.</p>
+        </div>
+
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:12px;border-radius:12px;margin-bottom:10px;">
+            <strong>5️⃣ الهدية الأسبوعية لـ 4 فائزين:</strong>
+            <p style="font-size:12px;color:var(--muted);margin-top:4px;">هدية أسبوعية لزبائن موجودين المشترين من التطبيق تظهر لـ 4 فائزين بهدية عشوائية من داخل التطبيق.</p>
+        </div>
+
+        <div style="background:#fffbeb;border:1px solid #fde047;padding:12px;border-radius:12px;">
+            <strong>6️⃣ الهدية اليومية لأعلى مشتريات:</strong>
+            <p style="font-size:12px;color:var(--muted);margin-top:4px;">هدية يومية لصاحب أعلى مشتريات في التطبيق، هدية يختارها بنفسه من داخل التطبيق.</p>
+        </div>
+    </div>
+</div>
+<div id="settings-page" class="page">
+    <div class="card-box">
+        <h3 style="color:var(--olive);margin-bottom:12px;">⚙️ الإعدادات والخدمات</h3>
+
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:12px;border-radius:12px;margin-bottom:12px;">
+            <strong style="font-size:13px;color:var(--olive-dark);">1️⃣ إحصائيات المنتجات والمتجر</strong>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center;">
+                <div style="background:white;padding:8px;border-radius:8px;"><div id="stat-products" style="font-weight:900;color:var(--olive);">0</div><div style="font-size:10px;">منتج متوفر</div></div>
+                <div style="background:white;padding:8px;border-radius:8px;"><div style="font-weight:900;color:var(--olive);">16</div><div style="font-size:10px;">فئة متنوعة</div></div>
+                <div style="background:white;padding:8px;border-radius:8px;"><div id="stat-orders" style="font-weight:900;color:var(--olive);">0</div><div style="font-size:10px;">طلب منجز</div></div>
+            </div>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid var(--border);padding:12px;border-radius:12px;margin-bottom:12px;">
+            <strong style="font-size:13px;">2️⃣ مساعدي الذكي</strong>
+            <div id="ai-reply-box" style="font-size:12px;color:var(--olive-dark);margin:6px 0;background:white;padding:8px;border-radius:8px;">أهلاً بك! اسألني عن التوصيل المجاني، الجوائز، أو طريقة الحجز 🌿</div>
+            <div style="display:flex;gap:6px;"><input type="text" id="ai-q" class="form-control" placeholder="اكتب سؤالك هنا..."><button class="btn-primary" style="width:auto;padding:0 14px;" onclick="askAI()">اسأل</button></div>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid var(--border);padding:12px;border-radius:12px;margin-bottom:12px;">
+            <strong style="font-size:13px;display:block;margin-bottom:6px;">3️⃣ خدمة العملاء والدردشة المباشرة</strong>
+            <button class="btn-primary" style="background:#0f766e;margin-bottom:6px;" onclick="openPublicChat()">💬 فتح دردشة موجودين للعملاء</button>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid var(--border);padding:12px;border-radius:12px;margin-bottom:12px;">
+            <strong style="font-size:13px;display:block;margin-bottom:6px;">4️⃣ الأسئلة الشائعة</strong>
+            <details style="font-size:12px;margin-bottom:6px;"><summary style="font-weight:700;cursor:pointer;">هل التوصيل مجاني لكل المحافظات؟</summary><p style="color:var(--muted);margin-top:4px;">نعم، التوصيل مجاني 100% لجميع محافظات وأقضية العراق.</p></details>
+            <details style="font-size:12px;"><summary style="font-weight:700;cursor:pointer;">كيف أستلم جوائزي؟</summary><p style="color:var(--muted);margin-top:4px;">عند إكمال شروط أي جائزة من قسم الجوائز، اضغط على زر المطالبة وسيتواصل معك فريقنا فوراً.</p></details>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid var(--border);padding:12px;border-radius:12px;margin-bottom:12px;">
+            <strong style="font-size:13px;display:block;margin-bottom:6px;">5️⃣ أرسل شكوى أو اقتراح</strong>
+            <textarea id="complaint-text" class="form-control" rows="2" placeholder="اكتب شكواك أو اقتراحك هنا ليصل للإدارة..."></textarea>
+            <button class="btn-primary" style="margin-top:6px;padding:8px;font-size:12px;" onclick="sendComplaint()">إرسال للإدارة 📩</button>
+        </div>
+
+        <div style="margin-top:12px;">
+            <strong style="font-size:13px;display:block;margin-bottom:8px;">6️⃣ تواصل معنا (حساباتنا الرسمية)</strong>
+            <div class="social-col">
+                <a href="https://tiktok.com" target="_blank" class="social-card"><span>🎵 حسابنا على تيك توك</span><span>⬅️</span></a>
+                <a href="https://facebook.com" target="_blank" class="social-card"><span>🔵 حسابنا على فيس بوك</span><span>⬅️</span></a>
+                <a href="https://wa.me" target="_blank" class="social-card"><span>🟢 حسابنا على واتساب</span><span>⬅️</span></a>
+                <a href="https://instagram.com" target="_blank" class="social-card"><span>📸 حسابنا على إنستغرام</span><span>⬅️</span></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-box" id="staff-work-panel" style="display:none;border:2px solid var(--olive);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h4 style="color:var(--olive);" id="staff-role-title">➕ لوحة عمل الكادر</h4>
+            <button onclick="logout()" style="background:#fee2e2;color:#dc2626;border:none;padding:4px 10px;border-radius:8px;font-size:11px;">خروج</button>
+        </div>
+
+        <div style="background:#fffbeb;border:1px solid #fde047;padding:10px;border-radius:12px;margin-bottom:14px;">
+            <strong style="font-size:13px;color:#854d0e;">📦 الطلبات اليومية والأسبوعية (سري للكادر)</strong>
+            <div style="display:flex;gap:6px;margin:8px 0;">
+                <button onclick="renderOrdersList('today')" style="flex:1;padding:5px;border-radius:8px;border:1px solid #eab308;background:white;font-size:11px;font-weight:bold;">طلبات اليوم</button>
+                <button onclick="renderOrdersList('week')" style="flex:1;padding:5px;border-radius:8px;border:1px solid #eab308;background:white;font-size:11px;font-weight:bold;">طلبات الأسبوع</button>
+            </div>
+            <div id="secret-orders-list" style="max-height:180px;overflow-y:auto;font-size:12px;"></div>
+        </div>
+
+        <h5 style="margin-bottom:8px;">➕ إضافة منتج جديد لمتجر موجودين</h5>
+        <div class="form-group"><label>اسم المنتج</label><input type="text" id="p-name" class="form-control"></div>
+        <div class="form-group"><label>الفئة</label><select id="p-cat" class="form-control"></select></div>
+        <div class="form-group"><label>السعر (بالدينار العراقي)</label><input type="number" id="p-price" class="form-control"></div>
+        <div class="form-group"><label>العدد المتبقي في المخزون</label><input type="number" id="p-stock" class="form-control" value="10"></div>
+        <div class="form-group"><label>مواصفات المنتج</label><textarea id="p-specs" class="form-control" rows="2"></textarea></div>
+        <div class="form-group"><label>رابط مقطع الفيديو التوضيحي</label><input type="url" id="p-video" class="form-control" placeholder="https://..."></div>
+        <div class="form-group"><label>صور المنتج (4 صور مختلفة)</label><input type="file" id="p-images" class="form-control" accept="image/*" multiple></div>
+        <button class="btn-primary" onclick="addNewProduct()">نشر المنتج ✅</button>
+
+        <div style="margin-top:14px;border-top:1px dashed #cbd5e1;padding-top:10px;">
+            <strong style="font-size:12px;color:#0f766e;">🔒 دردشة العمل السرية (بين المدير والموظفين فقط)</strong>
+            <div id="staff-chat-box" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:8px;height:140px;overflow-y:auto;margin:6px 0;font-size:12px;"></div>
+            <div style="display:flex;gap:6px;"><input type="text" id="staff-chat-in" class="form-control" placeholder="رسالة عمل..."><button class="btn-primary" style="width:auto;padding:0 12px;" onclick="sendStaffMsg()">إرسال</button></div>
+        </div>
+    </div>
+
+    <div class="card-box" id="super-admin-panel" style="display:none;border:2px solid #b45309;">
+        <div style="background:#f0fdf4;padding:10px;border-radius:10px;margin-bottom:12px;">
+            <strong style="color:var(--olive-dark);">💼 ملفي الشخصي والأرباح (المدير العام)</strong>
+            <div style="display:flex;justify-content:space-between;margin:8px 0;font-size:13px;">
+                <span>المبيعات: <strong id="sales-val">0 د.ع</strong></span>
+                <span>صافي الربح: <strong id="profit-val" style="color:var(--olive);">0 د.ع</strong></span>
+            </div>
+            <div style="display:flex;gap:6px;"><input type="number" id="add-sale-in" class="form-control" placeholder="إضافة مبلغ أرباح..."><button class="btn-primary" style="width:auto;padding:0 12px;" onclick="addSale()">+</button></div>
+        </div>
+
+        <strong style="color:#b45309;display:block;margin-bottom:8px;">👑 إدارة الموظفين (الحد الأقصى 2 موظفين - غير مرئي للعملاء)</strong>
+        <div class="form-group"><input type="text" id="emp-name" class="form-control" placeholder="اسم الموظف الكامل"></div>
+        <div class="form-group"><input type="tel" id="emp-phone" class="form-control" placeholder="رقم هاتف الموظف (للدخول)"></div>
+        <div class="form-group"><input type="text" id="emp-city" class="form-control" placeholder="المدينة / المحافظة"></div>
+        <div class="form-group"><input type="number" id="emp-salary" class="form-control" placeholder="الراتب الشهري (د.ع)"></div>
+        <div class="form-group"><label>مسح الهوية الوطنية (وجه وظهر)</label><input type="file" id="emp-id" class="form-control" accept="image/*" multiple></div>
+        <button class="btn-primary" onclick="addEmployee()">إضافة الموظف للكادر ➕</button>
+        <div id="employees-list" style="margin-top:10px;"></div>
+    </div>
+
+    <div id="login-box" style="margin:16px 14px 10px;padding:8px 12px;background:#e5e7eb;border-radius:10px;display:flex;align-items:center;gap:6px;opacity:0.8;">
+        <span style="font-size:11px;font-weight:bold;">🔐 الإدارة:</span>
+        <input type="password" id="auth-code" placeholder="الرمز السري" style="flex:1;padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">
+        <button onclick="handleLogin()" style="background:var(--olive-dark);color:white;border:none;padding:5px 12px;border-radius:6px;font-size:11px;font-weight:bold;">دخول</button>
+    </div>
+</div>
+<div id="product-modal">
+    <div class="modal-header">
+        <button onclick="closeProductModal()" style="border:none;background:#f3f4f6;padding:8px 12px;border-radius:10px;font-weight:bold;">➔ رجوع</button>
+        <span style="font-weight:800;font-size:15px;" id="modal-p-title">تفاصيل المنتج</span>
+    </div>
+    <div class="video-container" id="modal-p-video"></div>
+    <div class="gallery-row" id="modal-p-gallery"></div>
+    <div style="background:white;margin:10px 14px;padding:16px;border-radius:16px;border:1px solid var(--border);">
+        <h2 id="modal-p-name" style="font-size:17px;margin-bottom:4px;"></h2>
+        <div id="modal-p-price" style="font-size:19px;font-weight:900;color:#b45309;margin-bottom:6px;"></div>
+        <div style="font-size:12px;color:var(--olive-dark);font-weight:800;margin-bottom:10px;">🚚 توصيل مجاني لجميع أنحاء العراق | <span id="modal-p-stock"></span></div>
+        <h4 style="font-size:13px;margin-bottom:4px;">مواصفات المنتج:</h4>
+        <p id="modal-p-specs" style="font-size:13px;color:var(--muted);line-height:1.7;white-space:pre-line;"></p>
+    </div>
+    <div class="dual-booking-bar">
+        <button class="btn-direct" onclick="openDirectBooking(selectedProduct)">⚡ حجز مباشر</button>
+        <button class="btn-cart" onclick="addToCart(selectedProduct)">🛒 إضافة للسلة</button>
+    </div>
+</div>
+
+<div id="booking-modal" class="overlay-modal">
+    <div class="overlay-content">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="color:var(--olive);">📋 تثبيت الطلب</h3>
+            <button onclick="closeBookingModal()" style="border:none;background:none;font-size:18px;">✕</button>
+        </div>
+        <div id="booking-summary" style="background:#f8fafc;padding:10px;border-radius:10px;font-size:12px;margin-bottom:10px;"></div>
+        <div class="form-group"><label>اسم الزبون</label><input type="text" id="cust-name" class="form-control" placeholder="الاسم الكامل"></div>
+        <div class="form-group"><label>رقم هاتف الزبون</label><input type="tel" id="cust-phone" class="form-control" placeholder="07xxxxxxxxx"></div>
+        <div class="form-group">
+            <label>محافظة عراقية للزبون</label>
+            <select id="cust-gov" class="form-control">
+                <option value="">اختر المحافظة...</option>
+                <option>بغداد</option><option>البصرة</option><option>نينوى</option><option>أربيل</option>
+                <option>النجف</option><option>كربلاء</option><option>بابل</option><option>الأنبار</option>
+                <option>ديالى</option><option>ذي قار</option><option>السليمانية</option><option>صلاح الدين</option>
+                <option>كركوك</option><option>المثنى</option><option>ميسان</option><option>واسط</option>
+                <option>القادسية (الديوانية)</option><option>دهوك</option>
+            </select>
+        </div>
+        <div class="form-group"><label>قضاء الزبون</label><input type="text" id="cust-district" class="form-control" placeholder="اسم القضاء أو الناحية"></div>
+        <div class="form-group"><label>أقرب نقطة دالة</label><input type="text" id="cust-landmark" class="form-control" placeholder="مثال: قرب جامع أو مدرسة أو تقاطع..."></div>
+        <button class="btn-primary" onclick="confirmOrder()">تثبيت الطلب ✅</button>
+    </div>
+</div>
+
+<div id="chat-modal" class="overlay-modal">
+    <div class="overlay-content">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="color:var(--olive);">💬 دردشة موجودين للعملاء</h3>
+            <button onclick="document.getElementById('chat-modal').style.display='none'" style="border:none;background:none;font-size:18px;">✕</button>
+        </div>
+        <div id="public-chat-box" style="background:#f8fafc;height:250px;overflow-y:auto;padding:10px;border-radius:10px;margin-bottom:8px;font-size:12px;"></div>
+        <input type="text" id="pub-sender" class="form-control" placeholder="اسمك..." style="margin-bottom:6px;">
+        <div style="display:flex;gap:6px;"><input type="text" id="pub-msg" class="form-control" placeholder="اكتب رسالتك..."><button class="btn-primary" style="width:auto;padding:0 14px;" onclick="sendPublicChat()">إرسال</button></div>
+    </div>
+</div>
+
+<nav class="floating-nav">
+    <button class="f-nav-btn active" onclick="switchTab('home-page', this)"><span class="f-nav-icon">🏠</span><span>الرئيسية</span></button>
+    <button class="f-nav-btn" onclick="switchTab('fav-page', this)"><span class="f-nav-icon">❤️</span><span>المفضلة</span></button>
+    <button class="f-nav-btn" onclick="switchTab('prizes-page', this)"><span class="f-nav-icon">🎁</span><span>الجوائز</span></button>
+    <button class="f-nav-btn" onclick="switchTab('settings-page', this)"><span class="f-nav-icon">⚙️</span><span>الإعدادات</span></button>
+</nav>
+
+<script>
+const SUPER_ADMIN_CODE = "078399";
+const CATEGORIES = ["الكل","اجهزة مطبخ","كامرات","اجهزة عناية","الكترونيات","منتجات عناية","اجهزة منزل","اثاث","العاب","ادوات مطبخ","انارة واضاءة","ادوات السيارات","ادوات رياضية","عدد وادوات","ادوات منزلية","احذية","حقائب"];
+let currentCat = "الكل", currentRole = null, empName = "", splashSec = 15, slideIdx = 0;
+
+const splashSlides = [
+    { icon: "🚚", title: "توصيل مجاني لجميع أنحاء العراق", desc: "اطلب أي منتج ويصلك لباب بيتك مجاناً!" },
+    { icon: "🎁", title: "جوائز وهدايا موجودين", desc: "اربح 25 ألف دينار عند دعوة 100 صديق، و50 ألف عند مشتريات 250 ألف!" },
+    { icon: "📹", title: "شاهد الفيديو قبل الشراء", desc: "كل منتج يحتوي على فيديو حقيقي و4 صور ومواصفات كاملة" }
+];
+const splashTimer = setInterval(() => {
+    splashSec--;
+    document.getElementById("splash-timer").innerText = `إعلان ${splashSec} ثانية`;
+    if (splashSec % 5 === 0 && splashSec > 0) {
+        slideIdx = (slideIdx + 1) % splashSlides.length;
+        document.getElementById("splash-content").innerHTML = `<span class="splash-icon">${splashSlides[slideIdx].icon}</span><h1 style="font-size:23px;margin-bottom:10px;">${splashSlides[slideIdx].title}</h1><p style="font-size:14px;">${splashSlides[slideIdx].desc}</p>`;
+    }
+    if (splashSec <= 0) closeSplash();
+}, 1000);
+function closeSplash() { clearInterval(splashTimer); const s = document.getElementById("splash-screen"); s.style.opacity = "0"; setTimeout(() => s.style.display = "none", 500); }
+
+const topBanners = [
+    { img: "https://unsplash.com", title: "أحدث أجهزة وأدوات المطبخ", desc: "تشكيلة واسعة بأسعار تنافسية" },
+    { img: "https://unsplash.com", title: "كاميرات مراقبة ذكية وإلكترونيات", desc: "دقة عالية وضمان حقيقي" }
+];
+let topIdx = 0;
+setInterval(() => {
+    topIdx = (topIdx + 1) % topBanners.length;
+    document.getElementById("top-slider-img").src = topBanners[topIdx].img;
+    document.getElementById("top-slider-title").innerText = topBanners[topIdx].title;
+    document.getElementById("top-slider-desc").innerText = topBanners[topIdx].desc;
+}, 4000);
+
+let products = JSON.parse(localStorage.getItem("mawj_prods")) || [
+    { id: 1, name: "كاميرا مراقبة ذكية 360", cat: "كامرات", price: 35000, stock: 12, specs: "• تصوير ليلي ملون Full HD\n• دوران 360 درجة", video: "", images: ["https://unsplash.com"] },
+    { id: 2, name: "محضرة طعام وخلاط متكامل", cat: "اجهزة مطبخ", price: 45000, stock: 8, specs: "• محرك نحاسي 1000 واط\n• شفرات ستانلس ستيل", video: "", images: ["https://unsplash.com"] }
+];
+let favs = JSON.parse(localStorage.getItem("mawj_favs")) || [];
+let cart = [], selectedProduct = null, bookingItems = [];
+let orders = JSON.parse(localStorage.getItem("mawj_orders")) || [];
+let employees = JSON.parse(localStorage.getItem("mawj_emps")) || [];
+let pubChats = JSON.parse(localStorage.getItem("mawj_pubchat")) || [{ sender: "إدارة موجودين", text: "أهلاً بكم! اكتبوا استفساراتكم هنا وسنرد فوراً 🌿", staff: true }];
+let staffChats = JSON.parse(localStorage.getItem("mawj_staffchat")) || [{ sender: "👑 المدير العام", text: "غرفة تواصل العمل السرية للكادر" }];
+let totalSales = Number(localStorage.getItem("mawj_sales")) || 0;
+
+function initCategories() {
+    const row = document.getElementById("cats-row"), sel = document.getElementById("p-cat");
+    row.innerHTML = ""; sel.innerHTML = "";
+    CATEGORIES.forEach(c => {
+        row.innerHTML += `<button class="cat-pill ${c === currentCat ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>`;
+        if (c !== "الكل") sel.innerHTML += `<option value="${c}">${c}</option>`;
+    });
+}
+function selectCat(c) { currentCat = c; initCategories(); renderProducts(); }
+
+function renderProducts() {
+    const q = document.getElementById("search-input").value.toLowerCase();
+    const grid = document.getElementById("products-grid");
+    grid.innerHTML = "";
+    products.filter(p => (currentCat === "الكل" || p.cat === currentCat) && p.name.toLowerCase().includes(q)).forEach(p => {
+        const isFav = favs.includes(p.id);
+        grid.innerHTML += `
+        <div class="p-card">
+            <div class="p-card-top-actions">
+                <button class="mini-btn-direct" onclick="openDirectBooking(${p.id})">⚡ حجز مباشر</button>
+                <button class="mini-btn-cart" onclick="addToCart(${p.id})">🛒 للسلة</button>
+            </div>
+            <div class="p-img-wrap" onclick="openProductModal(${p.id})">
+                <span class="p-stock-badge">المتبقي: ${p.stock}</span>
+                <button class="fav-heart-btn" onclick="event.stopPropagation();toggleFav(${p.id})">${isFav ? '❤️' : '🤍'}</button>
+                <img src="${p.images[0]}" class="p-img">
+            </div>
+            <div class="p-body" onclick="openProductModal(${p.id})">
+                <div class="p-title">${p.name}</div>
+                <div class="p-price">${Number(p.price).toLocaleString()} د.ع</div>
+            </div>
+        </div>`;
+    });
+    document.getElementById("stat-products").innerText = products.length;
+    document.getElementById("stat-orders").innerText = orders.length;
+}
+
+function toggleFav(id) {
+    favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+    localStorage.setItem("mawj_favs", JSON.stringify(favs));
+    renderProducts(); renderFavs();
+}
+function renderFavs() {
+    const grid = document.getElementById("fav-grid"); grid.innerHTML = "";
+    products.filter(p => favs.includes(p.id)).forEach(p => {
+        grid.innerHTML += `<div class="p-card" onclick="openProductModal(${p.id})"><img src="${p.images[0]}" class="p-img"><div class="p-body"><div class="p-title">${p.name}</div><div class="p-price">${Number(p.price).toLocaleString()} د.ع</div></div></div>`;
+    });
+}
+
+function openProductModal(id) {
+    selectedProduct = products.find(p => p.id === id);
+    if (!selectedProduct) return;
+    document.getElementById("modal-p-title").innerText = selectedProduct.name;
+    document.getElementById("modal-p-name").innerText = selectedProduct.name;
+    document.getElementById("modal-p-price").innerText = Number(selectedProduct.price).toLocaleString() + " د.ع";
+    document.getElementById("modal-p-stock").innerText = `المتبقي: ${selectedProduct.stock} قطعة`;
+    document.getElementById("modal-p-specs").innerText = selectedProduct.specs;
+    document.getElementById("modal-p-video").innerHTML = selectedProduct.video ? `<video src="${selectedProduct.video}" controls autoplay muted playsinline></video>` : `<img src="${selectedProduct.images[0]}" style="width:100%;height:100%;object-fit:cover;">`;
+    const gal = document.getElementById("modal-p-gallery"); gal.innerHTML = "";
+    selectedProduct.images.forEach(src => gal.innerHTML += `<img src="${src}" class="gallery-thumb" onclick="document.getElementById('modal-p-video').innerHTML='<img src=\\'${src}\\' style=\\'width:100%;height:100%;object-fit:cover;\\'>'">`);
+    document.getElementById("product-modal").style.display = "flex";
+}
+function closeProductModal() { document.getElementById("product-modal").style.display = "none"; }
+
+function addToCart(itemOrId) {
+    const p = typeof itemOrId === 'object' ? itemOrId : products.find(x => x.id === itemOrId);
+    if (!p) return;
+    cart.push(p);
+    document.getElementById("cart-count").innerText = cart.length;
+    alert("✅ تمت إضافة المنتج إلى السلة!");
+}
+function openCartModal() {
+    if (cart.length === 0) { alert("السلة فارغة حالياً!"); return; }
+    bookingItems = [...cart];
+    const total = bookingItems.reduce((s, i) => s + Number(i.price), 0);
+    document.getElementById("booking-summary").innerHTML = `<strong>المنتجات (${bookingItems.length}):</strong><br>${bookingItems.map(i=>i.name).join(" + ")}<br><strong>المجموع: ${total.toLocaleString()} د.ع (توصيل مجاني)</strong>`;
+    document.getElementById("booking-modal").style.display = "flex";
+}
+function openDirectBooking(itemOrId) {
+    if (!itemOrId) { openCartModal(); return; }
+    const p = typeof itemOrId === 'object' ? itemOrId : products.find(x => x.id === itemOrId);
+    bookingItems = [p];
+    document.getElementById("booking-summary").innerHTML = `<strong>حجز مباشر:</strong> ${p.name}<br><strong>السعر: ${Number(p.price).toLocaleString()} د.ع (توصيل مجاني)</strong>`;
+    document.getElementById("booking-modal").style.display = "flex";
+}
+function closeBookingModal() { document.getElementById("booking-modal").style.display = "none"; }
+
+function confirmOrder() {
+    const name = document.getElementById("cust-name").value.trim(), phone = document.getElementById("cust-phone").value.trim(), gov = document.getElementById("cust-gov").value, dist = document.getElementById("cust-district").value.trim(), land = document.getElementById("cust-landmark").value.trim();
+    if (!name || !phone || !gov || !dist || !land) { alert("يرجى إكمال جميع بيانات الحجز والمحافظة والقضاء ونقطة الدالة!"); return; }
+    const total = bookingItems.reduce((s, i) => s + Number(i.price), 0);
+    bookingItems.forEach(item => { const pr = products.find(x => x.id === item.id); if (pr && pr.stock > 0) pr.stock--; });
+    localStorage.setItem("mawj_prods", JSON.stringify(products));
+    orders.unshift({ id: Date.now(), date: new Date().toLocaleDateString('ar-IQ'), name, phone, gov, dist, land, items: bookingItems.map(i=>i.name).join(" + "), total });
+    localStorage.setItem("mawj_orders", JSON.stringify(orders));
+    totalSales += total; localStorage.setItem("mawj_sales", totalSales);
+    cart = []; document.getElementById("cart-count").innerText = "0";
+    renderProducts(); closeBookingModal(); closeProductModal();
+    alert("🎉 تم تثبيت طلبك بنجاح! التوصيل مجاني لباب بيتك.");
+}
+
+function switchTab(id, btn) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    if (btn) { document.querySelectorAll(".f-nav-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); }
+    if (id === 'fav-page') renderFavs();
+}
+
+function claimPrize(title) { alert(`🎁 تم تسجيل طلب المطالبة بـ (${title})! سيتواصل معك فريق موجودين للتحقق وتسليم الجائزة.`); }
+function askAI() {
+    const q = document.getElementById("ai-q").value.trim(); if (!q) return;
+    document.getElementById("ai-reply-box").innerHTML = `<strong>🤖 رد المساعد:</strong> التوصيل مجاني لجميع محافظات العراق، ويمكنك تثبيت طلبك مباشرة أو كسب الجوائز من قسم الجوائز بالأسفل 🌿`;
+    document.getElementById("ai-q").value = "";
+}
+function sendComplaint() {
+    if (!document.getElementById("complaint-text").value.trim()) return;
+    alert("📩 تم إرسال رسالتك إلى إدارة موجودين بنجاح!"); document.getElementById("complaint-text").value = "";
+}
+function openPublicChat() { document.getElementById("chat-modal").style.display = "flex"; renderPubChat(); }
+function renderPubChat() {
+    const b = document.getElementById("public-chat-box"); b.innerHTML = "";
+    pubChats.forEach(m => b.innerHTML += `<div style="background:${m.staff?'#ecfdf5':'white'};padding:6px 10px;border-radius:8px;margin-bottom:6px;border:1px solid #e5e7eb;"><strong>${m.sender}:</strong> ${m.text}</div>`);
+}
+function sendPublicChat() {
+    const s = currentRole ? (currentRole==='admin'?"👑 الإدارة":`👤 كادر: ${empName}`) : document.getElementById("pub-sender").value.trim();
+    const t = document.getElementById("pub-msg").value.trim(); if (!s || !t) return;
+    pubChats.push({ sender: s, text: t, staff: !!currentRole }); localStorage.setItem("mawj_pubchat", JSON.stringify(pubChats));
+    document.getElementById("pub-msg").value = ""; renderPubChat();
+}
+
+function handleLogin() {
+    const code = document.getElementById("auth-code").value.trim();
+    if (code === SUPER_ADMIN_CODE) {
+        currentRole = 'admin';
+        document.getElementById("login-box").style.display = "none";
+        document.getElementById("staff-work-panel").style.display = "block";
+        document.getElementById("super-admin-panel").style.display = "block";
+        document.getElementById("staff-role-title").innerText = "👑 لوحة المدير العام";
+        renderEmployees(); renderOrdersList('today'); renderStaffChat(); updateFinance();
+        return;
+    }
+    const emp = employees.find(e => e.phone === code);
+    if (emp) {
+        currentRole = 'employee'; empName = emp.name;
+        document.getElementById("login-box").style.display = "none";
+        document.getElementById("staff-work-panel").style.display = "block";
+        document.getElementById("super-admin-panel").style.display = "none";
+        document.getElementById("staff-role-title").innerText = `👤 الموظف: ${emp.name}`;
+        renderOrdersList('today'); renderStaffChat();
+    } else alert("❌ رمز الدخول غير صحيح!");
+}
+function logout() { currentRole = null; document.getElementById("login-box").style.display = "flex"; document.getElementById("staff-work-panel").style.display = "none"; document.getElementById("super-admin-panel").style.display = "none"; }
+
+function renderOrdersList(type) {
+    const box = document.getElementById("secret-orders-list"); box.innerHTML = "";
+    if (orders.length === 0) { box.innerHTML = "لا توجد طلبات مسجلة حالياً."; return; }
+    orders.forEach(o => box.innerHTML += `<div style="background:white;padding:8px;border-radius:8px;margin-bottom:6px;border:1px solid #fde047;"><strong>👤 ${o.name}</strong> (${o.phone})<br>📍 ${o.gov} - ${o.dist} (${o.land})<br>🛍️ ${o.items} | <strong>${o.total.toLocaleString()} د.ع</strong></div>`);
+}
+
+function addNewProduct() {
+    const name = document.getElementById("p-name").value, cat = document.getElementById("p-cat").value, price = document.getElementById("p-price").value, stock = document.getElementById("p-stock").value, specs = document.getElementById("p-specs").value, video = document.getElementById("p-video").value, files = document.getElementById("p-images").files;
+    if (!name || !price) { alert("يرجى إدخال اسم المنتج والسعر!"); return; }
+    let imgs = [];
+    if (files.length > 0) { for (let i = 0; i < Math.min(files.length, 4); i++) imgs.push(URL.createObjectURL(files[i])); }
+    else imgs.push("https://unsplash.com");
+    products.unshift({ id: Date.now(), name, cat, price, stock: Number(stock)||10, specs, video, images: imgs });
+    localStorage.setItem("mawj_prods", JSON.stringify(products));
+    renderProducts(); alert("✅ تم إضافة المنتج بنجاح!");
+}
+
+function addEmployee() {
+    if (employees.length >= 2) { alert("⚠️ الحد الأقصى المسموح به هو موظفان (2) فقط!"); return; }
+    const name = document.getElementById("emp-name").value.trim(), phone = document.getElementById("emp-phone").value.trim(), city = document.getElementById("emp-city").value.trim(), salary = document.getElementById("emp-salary").value.trim();
+    if (!name || !phone || !city || !salary) { alert("يرجى إكمال بيانات الموظف!"); return; }
+    employees.push({ id: Date.now(), name, phone, city, salary });
+    localStorage.setItem("mawj_emps", JSON.stringify(employees));
+    renderEmployees(); updateFinance(); alert("✅ تم إضافة الموظف للكادر!");
+}
+function renderEmployees() {
+    const list = document.getElementById("employees-list"); list.innerHTML = "";
+    employees.forEach(e => list.innerHTML += `<div style="background:#f8fafc;padding:8px;border-radius:8px;margin-bottom:6px;font-size:12px;border:1px solid #cbd5e1;"><strong>👤 ${e.name}</strong> | 📱 ${e.phone} | 🏙️ ${e.city} | 💰 ${Number(e.salary).toLocaleString()} د.ع <button onclick="delEmp(${e.id})" style="float:left;background:#dc2626;color:white;border:none;padding:2px 6px;border-radius:4px;">حذف</button></div>`);
+}
+function delEmp(id) { employees = employees.filter(e => e.id !== id); localStorage.setItem("mawj_emps", JSON.stringify(employees)); renderEmployees(); updateFinance(); }
+function updateFinance() {
+    const sal = employees.reduce((s, e) => s + Number(e.salary), 0);
+    document.getElementById("sales-val").innerText = totalSales.toLocaleString() + " د.ع";
+    document.getElementById("profit-val").innerText = (totalSales - sal).toLocaleString() + " د.ع";
+}
+function addSale() { const v = Number(document.getElementById("add-sale-in").value); if (v > 0) { totalSales += v; localStorage.setItem("mawj_sales", totalSales); document.getElementById("add-sale-in").value = ""; updateFinance(); } }
+function renderStaffChat() { const b = document.getElementById("staff-chat-box"); b.innerHTML = ""; staffChats.forEach(m => b.innerHTML += `<div style="margin-bottom:5px;"><strong>${m.sender}:</strong> ${m.text}</div>`); }
+function sendStaffMsg() { const t = document.getElementById("staff-chat-in").value.trim(); if (!t) return; staffChats.push({ sender: currentRole==='admin'?"👑 المدير":`👤 ${empName}`, text: t }); localStorage.setItem("mawj_staffchat", JSON.stringify(staffChats)); document.getElementById("staff-chat-in").value = ""; renderStaffChat(); }
+
+initCategories(); renderProducts();
+</script>
+</body>
+</html>
